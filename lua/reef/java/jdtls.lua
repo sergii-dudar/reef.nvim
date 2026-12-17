@@ -1,7 +1,8 @@
--- JDTLS workspace/symbol class resolution.
+-- JDTLS workspace/symbol class resolution: find a class by name, open it.
 --
 -- • jdt_load_unique_class_list — batch-resolve multiple classes via JDTLS
 -- • jdt_load_unique_class — resolve a single class name to its location
+-- • jdt_open_class — open a class by name and optionally jump to line
 
 local M = {}
 
@@ -102,6 +103,34 @@ end
 function M.jdt_load_unique_class(class_name, handler)
     M.jdt_load_unique_class_list({ class_name }, function(responseList)
         handler(responseList[class_name])
+    end)
+end
+
+--- Open a class with JDTLS and optionally jump to a line.
+function M.jdt_open_class(class_name, line_number)
+    if not class_name or class_name == "" then
+        vim.notify("Please provide a class name.", vim.log.levels.WARN)
+        return
+    end
+    line_number = line_number or 0
+
+    -- vim.lsp.buf_request(0, "workspace/symbol", { query = class_name }, function(err, result, _, _)
+    M.jdt_load_unique_class(class_name, function(result)
+        -- Open the file and jump to the position
+        vim.lsp.util.show_document(result.location, "utf-8", { focus = true })
+
+        -- Open the file (JDTLS handles the jdt:// URI automatically)
+        -- local uri = target.location.uri or target.uri
+        -- require("jdtls").open_classfile(uri)
+
+        -- Jump to line number if provided
+        if line_number and line_number ~= "" then
+            local line = tonumber(line_number)
+            vim.defer_fn(function()
+                pcall(vim.api.nvim_win_set_cursor, 0, { line, 0 })
+                vim.cmd("normal! zz") -- Center the screen
+            end, 10)
+        end
     end)
 end
 
