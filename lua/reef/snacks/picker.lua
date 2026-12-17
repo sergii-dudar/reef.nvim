@@ -2,6 +2,7 @@
 --
 -- • reposition_after_jump — keep the cursor on the jumped-to position while a virtual buffer loads
 -- • confirm_with_reposition — `confirm` action: builtin jump + reposition_after_jump
+-- • multi_select — multi-select picker with tab-toggle; calls back with the selected items or nil
 
 local M = {}
 
@@ -130,6 +131,62 @@ function M.confirm_with_reposition(picker, item, action)
     local target = (ok and selected and selected[1]) or item
     Snacks.picker.actions.jump(picker, item, action)
     M.reposition_after_jump(target)
+end
+
+---Multi-select picker with a callback.
+---Items must have a `.name` field for display.
+---Optional item `.chunks` or `.format()` customizes Snacks-highlighted display.
+---Tab toggles selection, Enter confirms.
+---Calls `callback` once: with the selected items, or with nil on cancel.
+---@param items table[]
+---@param prompt string
+---@param callback fun(selected: table[]|nil)
+function M.multi_select(items, prompt, callback)
+    local completed = false
+
+    --- Complete the picker callback at most once.
+    local function complete(result)
+        if completed then
+            return
+        end
+        completed = true
+        callback(result)
+    end
+
+    Snacks.picker.pick({
+        title = prompt,
+        layout = { preview = false, layout = { width = 0.4, height = 0.3 } },
+        items = vim.tbl_map(function(item)
+            return { text = item.name, item = item }
+        end, items),
+        format = function(picker_item)
+            local item = picker_item.item or {}
+            if type(item.format) == "function" then
+                return item.format(item, picker_item)
+            end
+            if type(item.chunks) == "table" then
+                return item.chunks
+            end
+            return { { picker_item.text } }
+        end,
+        confirm = function(picker, _)
+            if completed then
+                return
+            end
+
+            local selected = picker:selected({ fallback = true })
+            local result = vim.tbl_map(function(sel)
+                return sel.item
+            end, selected)
+
+            completed = true
+            picker:close()
+            callback(#result > 0 and result or nil)
+        end,
+        on_close = function()
+            complete(nil)
+        end,
+    })
 end
 
 return M

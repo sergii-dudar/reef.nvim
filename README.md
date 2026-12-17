@@ -1,7 +1,9 @@
 # reef.nvim
 
 Shared Lua helpers for my Neovim config and my own plugins, for example
-[mapstruct.nvim](https://github.com/sergii-dudar/mapstruct.nvim). The plugins stand on it like islands on a reef.
+[mapstruct.nvim](https://github.com/sergii-dudar/mapstruct.nvim) and
+[java-refactor-resolver.nvim](https://github.com/sergii-dudar/java-refactor-resolver.nvim). The plugins stand on it
+like islands on a reef.
 
 It is a library only: no commands, no keymaps and no `setup()`.
 
@@ -10,6 +12,7 @@ It is a library only: no commands, no keymaps and no `setup()`.
 - `reef.log`: a file logger for each component, in `stdpath("log")`.
 - `reef.state`: a small key/value store kept in a JSON file.
 - `reef.util`: helpers for the cursor, buffers and files.
+- `reef.buffer`: find the loaded buffer of a file path.
 - `reef.lsp`: find LSP clients by name.
 - `reef.list`, `reef.string`: small list and string helpers.
 - `reef.ui.spinner`: a progress spinner in a notification.
@@ -68,4 +71,5 @@ plugins use it too.
 - [snacks.nvim](https://github.com/folke/snacks.nvim) for `reef.ui.spinner` and `reef.snacks.picker`.
 - A running jdtls and the Java Treesitter parser for `reef.java.*`.
 
-The API follows the needs of my config and plugins, so it can change.
+**Status: stable beta.** My config and my plugins use it every day, and it has automated tests. The API can still
+change.

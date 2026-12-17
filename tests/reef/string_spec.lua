@@ -31,4 +31,17 @@ describe("reef.string", function()
         assert.is_nil(prefix)
         assert.is_nil(suffix)
     end)
+
+    it("checks substring containment with plain matching", function()
+        -- given
+        local value = "a+b*c"
+
+        -- when
+        local found_index = string_util.contains(value, "+b")
+        local missing_index = string_util.contains(value, "b+d")
+
+        -- then
+        assert.are.equal(2, found_index)
+        assert.is_nil(missing_index)
+    end)
 end)
