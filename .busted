@@ -1,0 +1,13 @@
+-- Busted config: run `busted` from the repo root (system Lua 5.4, the fake `vim` of tests/reef/spec_helper.lua).
+return {
+    _all = {
+        ROOT = { "tests" },
+        pattern = "_spec",
+        lpath = "lua/?.lua;lua/?/init.lua;tests/?.lua",
+        coverage = false,
+        verbose = false,
+    },
+    default = {
+        output = "utfTerminal",
+    },
+}
