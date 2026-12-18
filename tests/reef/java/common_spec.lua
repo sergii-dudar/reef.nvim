@@ -66,4 +66,69 @@ describe("reef.java.common", function()
         assert.is_true(test_file)
         assert.is_false(main_file)
     end)
+
+    it("resolves class files directly or with abbreviated package fallback", function()
+        -- given
+        local glob_calls = {}
+        vim.fn.glob = function(pattern)
+            table.insert(glob_calls, pattern)
+            if pattern == "*/**/ua/example/Foo.java" then
+                return "/repo/src/main/java/ua/example/Foo.java"
+            end
+            if pattern == "*/**/u*/e*/Bar.java" then
+                return "/repo/src/main/java/ua/example/Bar.java"
+            end
+            return ""
+        end
+
+        -- when
+        local direct = java_common.java_class_to_proj_path("ua.example.Foo")
+        local abbreviated = java_common.java_class_to_proj_path("u.e.Bar")
+
+        -- then
+        assert.are.equal("/repo/src/main/java/ua/example/Foo.java", direct)
+        assert.are.equal("/repo/src/main/java/ua/example/Bar.java", abbreviated)
+        assert.are.same({
+            "*/**/ua/example/Foo.java",
+            "*/**/u/e/Bar.java",
+            "*/**/u*/e*/Bar.java",
+        }, glob_calls)
+    end)
+
+    it("selects the nearest build tool marker for project type detection", function()
+        -- given
+        vim.fs.root = function(_, markers)
+            if markers[1] == "pom.xml" then
+                return "/repo"
+            end
+            return "/repo/module"
+        end
+
+        -- when
+        local project_type = java_common.detect_project_type_at("/repo/module/src/Foo.java")
+
+        -- then
+        assert.are.equal("gradle", project_type)
+    end)
+
+    it("returns Gradle build layout while preferring existing JDTLS bin output", function()
+        -- given
+        vim.fs.root = function(_, markers)
+            if markers[1] == "pom.xml" then
+                return nil
+            end
+            return "/repo/module"
+        end
+        vim.fn.isdirectory = function(path)
+            return path == "/repo/module/bin/main" and 1 or 0
+        end
+
+        -- when
+        local layout = java_common.get_build_layout("/repo/module")
+
+        -- then
+        assert.are.equal("gradle", layout.tool)
+        assert.are.equal("/repo/module/bin/main", layout.classes_dir)
+        assert.are.equal("/repo/module/build/classes/java/test", layout.test_classes_dir)
+    end)
 end)
