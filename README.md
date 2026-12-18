@@ -15,6 +15,8 @@ It is a library only: no commands, no keymaps and no `setup()`.
 - `reef.buffer`: find the loaded buffer of a file path.
 - `reef.lsp`: find LSP clients by name.
 - `reef.list`, `reef.string`: small list and string helpers.
+- `reef.file`: read a file.
+- `reef.xml`: an XML parser.
 - `reef.ui.spinner`: a progress spinner in a notification.
 - `reef.snacks.picker`: keep the target line in view after a picker jump.
 - `reef.java.*`: Java helpers on top of jdtls and Treesitter:
@@ -22,6 +24,7 @@ It is a library only: no commands, no keymaps and no `setup()`.
   - `ts`: the class, method and test method under the cursor.
   - `jdtls`: find a class by name and open it.
   - `common`: search classes by an abbreviated package (`c.e.s.MyClass`).
+  - `pom`: the artifactId of a Maven project.
 
 ## Usage
 
