@@ -3,6 +3,7 @@
 -- • jdt_load_unique_class_list — batch-resolve multiple classes via JDTLS
 -- • jdt_load_unique_class — resolve a single class name to its location
 -- • jdt_open_class — open a class by name and optionally jump to line
+-- • symbol_fqn — fully qualified name of a workspace/symbol result
 
 local M = {}
 
@@ -132,6 +133,29 @@ function M.jdt_open_class(class_name, line_number)
             end, 10)
         end
     end)
+end
+
+--- Fully qualified name of a jdtls workspace/symbol result: `<package>.<Class>` when the container is a package,
+--- `<Outer>$<Inner>` when the container is a class (a class segment starts with an upper-case letter).
+---@param symbol { name: string, containerName?: string }
+---@return string
+function M.symbol_fqn(symbol)
+    local name = symbol.name
+    local container = symbol.containerName or ""
+
+    if container == "" then
+        return name -- no info → fallback
+    end
+
+    local last = container:match("([^.]+)$")
+
+    if last and last:match("^[A-Z]") ~= nil then
+        -- container is class → inner class
+        return container .. "$" .. name
+    else
+        -- container is package → top-level class
+        return container .. "." .. name
+    end
 end
 
 return M
