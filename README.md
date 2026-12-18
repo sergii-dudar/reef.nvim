@@ -12,18 +12,22 @@ It is a library only: no commands, no keymaps and no `setup()`.
 - `reef.log`: a file logger for each component, in `stdpath("log")`.
 - `reef.state`: a small key/value store kept in a JSON file.
 - `reef.util`: helpers for the cursor, buffers and files.
-- `reef.buffer`: find the loaded buffer of a file path.
+- `reef.buffer`: find the loaded buffer of a file path, show a scratch buffer in a bottom split.
+- `reef.window`: save the window and cursor view, and go back to it (one saved position for all callers).
 - `reef.lsp`: find LSP clients by name.
 - `reef.list`, `reef.string`: small list and string helpers.
 - `reef.file`: read a file.
 - `reef.xml`: an XML parser.
 - `reef.ui.spinner`: a progress spinner in a notification.
 - `reef.snacks.picker`: keep the target line in view after a picker jump.
+- `reef.dap.lua`: the nvim-dap adapter of local-lua-debugger-vscode.
+- `reef.rust.ts`: the Rust test or `main` at the cursor, and whether a file has tests.
 - `reef.java.*`: Java helpers on top of jdtls and Treesitter:
   - `classpath`: the project classpath from jdtls.
   - `ts`: the class, method and test method under the cursor.
-  - `jdtls`: find a class by name and open it.
-  - `common`: search classes by an abbreviated package (`c.e.s.MyClass`).
+  - `jdtls`: find a class by name and open it, the full name of a workspace symbol.
+  - `common`: search classes by an abbreviated package (`c.e.s.MyClass`), the project and the build layout
+    (Maven / Gradle) of a path.
   - `pom`: the artifactId of a Maven project.
 
 ## Usage
